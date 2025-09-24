@@ -15,9 +15,11 @@
         "type-check": "vue-tsc --build",
         "lint": "eslint . --fix",
         "format": "prettier --write src/",
-        "gh-deploy": "vite build && gh-pages -d dist"
+        "gh-deploy": "vite build && gh-pages -d dist",
+        "cy:open": "cypress open"
     },
     "dependencies": {
+        "@pinia/testing": "^1.0.2",
         "@primeuix/themes": "^1.2.3",
         "@supabase/supabase-js": "^2.55.0",
         "@vee-validate/zod": "4.15.1",
@@ -44,6 +46,7 @@
         "@vue/eslint-config-typescript": "^14.6.0",
         "@vue/test-utils": "^2.4.6",
         "@vue/tsconfig": "^0.7.0",
+        "cypress": "^15.2.0",
         "eslint": "^9.31.0",
         "eslint-plugin-vue": "~10.3.0",
         "gh-pages": "^6.3.0",

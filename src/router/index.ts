@@ -16,113 +16,115 @@ const MultipleChoiceQuestionBreakdown = () => import('@/views/MultipleChoiceQues
 const SignIn = () => import('@/views/SignIn.vue')
 const SignUp = () => import('@/views/SignUp.vue')
 
+const routes = [
+    {
+        path: '/',
+        component: LayoutView,
+        children: [
+            {
+                path: '',
+                component: HomeView,
+                meta: {
+                    title: 'Home',
+                },
+            },
+            {
+                path: 'profile',
+                component: ProfileView,
+                meta: {
+                    title: 'Profile',
+                },
+            },
+            {
+                path: 'new-form',
+                component: FormBuilder,
+                meta: {
+                    title: 'New form',
+                },
+            },
+            {
+                path: 'form/:id',
+                component: FormEditor,
+                meta: {
+                    title: 'Form editor',
+                },
+                beforeEnter: async (to) => {
+                    // don't do that in a real app, request userId from the backend explicitly
+                    const { data: user } = useUserStore()
+                    const form = await fetchForm(Number.parseInt(to.params.id as string))
+
+                    if (form.created_by === user.userId) {
+                        return true
+                    }
+
+                    return {
+                        path: '/no-access',
+                    }
+                },
+            },
+            {
+                path: 'respond/:id',
+                component: FormResponseWrapper,
+                meta: {
+                    title: 'Respond to: ',
+                },
+            },
+            {
+                path: '/form/:id/answers',
+                component: FormResponses,
+                meta: {
+                    title: 'Form responses',
+                },
+            },
+            {
+                path: '/form/:formId/question/:questionId/single-choice/breakdown',
+                component: SingleChoiceQuestionBreakdown,
+                meta: {
+                    title: 'Question breakdown',
+                },
+            },
+            {
+                path: '/form/:formId/question/:questionId/multiple-choice/breakdown',
+                component: MultipleChoiceQuestionBreakdown,
+                meta: {
+                    title: 'Question breakdown',
+                },
+            },
+        ],
+    },
+    {
+        path: '/sign-in',
+        component: SignIn,
+        meta: {
+            title: 'Sign in',
+        },
+    },
+    {
+        path: '/sign-up',
+        component: SignUp,
+        meta: {
+            title: 'Sign up',
+        },
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        component: NotFoundView,
+        meta: {
+            title: '404',
+        },
+    },
+    {
+        path: '/no-access',
+        component: NoAccess,
+        meta: {
+            title: 'No access',
+        },
+    },
+]
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
-    routes: [
-        {
-            path: '/',
-            component: LayoutView,
-            children: [
-                {
-                    path: '',
-                    component: HomeView,
-                    meta: {
-                        title: 'Home',
-                    },
-                },
-                {
-                    path: 'profile',
-                    component: ProfileView,
-                    meta: {
-                        title: 'Profile',
-                    },
-                },
-                {
-                    path: 'new-form',
-                    component: FormBuilder,
-                    meta: {
-                        title: 'New form',
-                    },
-                },
-                {
-                    path: 'form/:id',
-                    component: FormEditor,
-                    meta: {
-                        title: 'Form editor',
-                    },
-                    beforeEnter: async (to) => {
-                        // don't do that in a real app, request userId from the backend explicitly
-                        const { data: user } = useUserStore()
-                        const form = await fetchForm(Number.parseInt(to.params.id as string))
-
-                        if (form.created_by === user.userId) {
-                            return true
-                        }
-
-                        return {
-                            path: '/no-access',
-                        }
-                    },
-                },
-                {
-                    path: 'respond/:id',
-                    component: FormResponseWrapper,
-                    meta: {
-                        title: 'Respond to: ',
-                    },
-                },
-                {
-                    path: '/form/:id/answers',
-                    component: FormResponses,
-                    meta: {
-                        title: 'Form responses',
-                    },
-                },
-                {
-                    path: '/form/:formId/question/:questionId/single-choice/breakdown',
-                    component: SingleChoiceQuestionBreakdown,
-                    meta: {
-                        title: 'Question breakdown',
-                    },
-                },
-                {
-                    path: '/form/:formId/question/:questionId/multiple-choice/breakdown',
-                    component: MultipleChoiceQuestionBreakdown,
-                    meta: {
-                        title: 'Question breakdown',
-                    },
-                },
-            ],
-        },
-        {
-            path: '/sign-in',
-            component: SignIn,
-            meta: {
-                title: 'Sign in',
-            },
-        },
-        {
-            path: '/sign-up',
-            component: SignUp,
-            meta: {
-                title: 'Sign up',
-            },
-        },
-        {
-            path: '/:pathMatch(.*)*',
-            component: NotFoundView,
-            meta: {
-                title: '404',
-            },
-        },
-        {
-            path: '/no-access',
-            component: NoAccess,
-            meta: {
-                title: 'No access',
-            },
-        },
-    ],
+    routes,
 })
 
 router.beforeEach((to) => {
@@ -146,4 +148,5 @@ router.beforeEach((to) => {
     return true
 })
 
+export { routes }
 export default router

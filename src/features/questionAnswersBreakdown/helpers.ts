@@ -33,22 +33,6 @@ function getChart(answers: Awaited<ReturnType<typeof fetchAnswers>> | null) {
     }
 }
 
-function hashCode(str) { 
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-       hash = str.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return hash;
-} 
-
-function intToRGB(i){
-    const c = (i & 0x00FFFFFF)
-        .toString(16)
-        .toUpperCase();
-
-    return "00000".substring(0, 6 - c.length) + c;
-}
-
 function getBar(answers: Awaited<ReturnType<typeof fetchAnswers>> | null) {
     if (!answers || answers.length === 0) {
         return []
@@ -72,7 +56,7 @@ function getBar(answers: Awaited<ReturnType<typeof fetchAnswers>> | null) {
         labels: ['Answer frequency'],
         datasets: uniqueOptions.map((o) => ({
             label: o.text,
-            data: [o.count]
+            data: [o.count],
         })),
     }
 }

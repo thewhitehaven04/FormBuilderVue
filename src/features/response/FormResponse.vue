@@ -192,26 +192,4 @@ button {
     font-size: 16pt;
     font-weight: 500;
 }
-
-.list-move,
-.list-enter-active,
-.list-leave-active {
-    transition: all 1.4s ease;
-}
-
-.list-enter-from,
-.list-leave-to {
-    opacity: 0;
-    transform: scale(0.9);
-}
-
-.list-enter-to,
-.list-leave-from {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.list-leave-active {
-    position: absolute;
-}
 </style>
