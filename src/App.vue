@@ -8,9 +8,3 @@ import { Toast } from 'primevue'
     <router-view />
     <Toast />
 </template>
-
-<style scoped>
-.overlay {
-    backdrop-filter: brightness(1.3) saturate(0.5);
-}
-</style>

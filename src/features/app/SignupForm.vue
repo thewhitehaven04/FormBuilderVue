@@ -50,6 +50,13 @@ const onSubmit = handleSubmit(async (data) => {
         :draggable="false"
         :maximizable="false"
         content-class="container"
+        :pt="{
+            mask: {
+                style: {
+                    animationIterationCount: '0',
+                },
+            },
+        }"
     >
         <template #header>
             <div>
@@ -101,7 +108,13 @@ const onSubmit = handleSubmit(async (data) => {
             <div class="input-container">
                 <IconField>
                     <InputIcon class="pi pi-key" />
-                    <FormInput type="password" name="password" placeholder="Password" required />
+                    <FormInput
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        autocomplete
+                        required
+                    />
                 </IconField>
                 <Message
                     v-if="!!errors.password && submitCount > 0"
@@ -119,6 +132,7 @@ const onSubmit = handleSubmit(async (data) => {
                         type="password"
                         name="confirm"
                         placeholder="Confirm Password"
+                        autocomplete
                         required
                     />
                 </IconField>
@@ -131,23 +145,30 @@ const onSubmit = handleSubmit(async (data) => {
                 </Message>
             </div>
             <Button type="submit">Sign up</Button>
-            <Message
-                v-if="isSuccessMessageShown && submitCount > 0"
-                severity="success"
-                variant="simple"
-                size="small"
-            >
-                The sign-up is successful. Check your e-mail to confirm the registration.
-                Transferring you to sign-in page...
-            </Message>
         </form>
         <template #footer>
-            <Button type="reset" form="form" variant="outlined" @reset="handleReset">Reset</Button>
-            <div class="footer-row">
-                <span>Already got an account?</span>
-                <RouterLink to="/sign-in">
-                    <Button variant="link"> Sign in</Button>
-                </RouterLink>
+            <div class="footer">
+                <Message
+                    :style="{ visibility: isSuccessMessageShown ? 'visible' : 'hidden' }"
+                    class="msg"
+                    severity="success"
+                    variant="simple"
+                    size="small"
+                >
+                    The sign-up is successful. Check your e-mail to confirm the registration. <br />
+                    Transferring you to sign-in page...
+                </Message>
+                <div class="footer-row">
+                    <Button type="reset" form="form" variant="outlined" @reset="handleReset"
+                        >Reset</Button
+                    >
+                    <div>
+                        <span>Already got an account?</span>
+                        <RouterLink to="/sign-in">
+                            <Button variant="link"> Sign in</Button>
+                        </RouterLink>
+                    </div>
+                </div>
             </div>
         </template>
     </Dialog>
@@ -159,6 +180,7 @@ form {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
+    min-width: 360px;
 }
 
 input {
@@ -182,5 +204,15 @@ input {
 .content {
     background-color: aquamarine;
     width: 785px;
+}
+
+.footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msg {
+    width: 100%;
 }
 </style>

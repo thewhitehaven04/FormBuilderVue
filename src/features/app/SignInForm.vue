@@ -46,6 +46,13 @@ const onSubmit = handleSubmit(async (data) => {
         :closable="false"
         :draggable="false"
         :maximizable="false"
+        :pt="{
+            'mask': {
+                style: {
+                    animationIterationCount: '0'
+                } 
+            },
+        }"
     >
         <template #header>
             <div>
@@ -65,10 +72,15 @@ const onSubmit = handleSubmit(async (data) => {
                         name="password"
                         type="password"
                         placeholder="Password"
+                        autocomplete
                     />
                 </IconField>
                 <Button type="submit">Sign in</Button>
-                <Message v-if="isErrorShown" variant="simple" severity="error" size="small"
+                <Message
+                    :style="{ visibility: isErrorShown ? 'visible' : 'hidden' }"
+                    variant="simple"
+                    severity="error"
+                    size="small"
                     >E-mail or password are incorrect. Please try again.
                 </Message>
             </form>
@@ -97,7 +109,6 @@ form {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
-    width: 100%;
 }
 
 .footer {
@@ -106,8 +117,8 @@ form {
     gap: 8px;
 }
 
-.content {
-    width: 480px;
+input {
+    width: 100%;
 }
 
 .type-selector {

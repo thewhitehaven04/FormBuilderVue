@@ -3,6 +3,7 @@ import LayoutView from '@/views/LayoutView.vue'
 import { useUserStore } from '@/stores/user.ts'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { fetchForm } from '@/services/forms'
+import UnauthorizedView from '@/views/UnauthorizedView.vue'
 
 const HomeView = () => import('@/views/HomeView.vue')
 const ProfileView = () => import('@/views/ProfileView.vue')
@@ -95,18 +96,24 @@ const router = createRouter({
             ],
         },
         {
-            path: '/sign-in',
-            component: SignIn,
-            meta: {
-                title: 'Sign in',
-            },
-        },
-        {
-            path: '/sign-up',
-            component: SignUp,
-            meta: {
-                title: 'Sign up',
-            },
+            path: '/',
+            component: UnauthorizedView,
+            children: [
+                {
+                    path: '/sign-in',
+                    component: SignIn,
+                    meta: {
+                        title: 'Sign in',
+                    },
+                },
+                {
+                    path: '/sign-up',
+                    component: SignUp,
+                    meta: {
+                        title: 'Sign up',
+                    },
+                },
+            ],
         },
         {
             path: '/:pathMatch(.*)*',
