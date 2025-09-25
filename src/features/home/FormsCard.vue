@@ -38,7 +38,9 @@ const { data, isPending, fetch } = useFetcher(
 
 const handleRemove = (formId: number) => {
     deleteForm([formId])
-    fetch()
+    setTimeout(() => {
+        fetch()
+    }, 150)
 }
 
 const handleShare = async (formId: number) => {

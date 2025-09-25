@@ -22,7 +22,11 @@ const goBack = () => {
                         Back
                     </Button>
                 </div>
-                <RouterView />
+                <RouterView v-slot="{ Component }">
+                    <Transition name="fade">
+                        <component :is="Component" />
+                    </Transition>
+                </RouterView>
             </div>
         </main>
     </div>
@@ -66,5 +70,20 @@ main {
     justify-content: flex-start;
     width: 100%;
     margin-bottom: 8px;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.07s ease-in-out;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0.4;
+}
+
+.fade-enter-to,
+.fade-leave-from {
+    opacity: 1;
 }
 </style>

@@ -17,6 +17,7 @@ import { getAvatarPath } from '@/features/profile/helpers'
 import FormInput from '@/components/FormInput.vue'
 import { validationSchema, type TUpdateUserFormDto } from '@/features/profile/validation'
 import { removeAvatar, updateAvatar } from '@/services/storage'
+import { useUserStore } from '@/stores/user'
 import { fetchUserData, updateUserData } from '@/services/users'
 
 const isEditing = ref(false)
@@ -27,14 +28,20 @@ const { setValues, handleSubmit, handleReset, values } = useForm<TUpdateUserForm
     validationSchema,
 })
 
-const getUserData = async () => {
-    const [userData, formsCreated] = await Promise.all([fetchUserData(), getFormCount()])
-    const avatar = await getAvatarPath(userData.id)
-    return { userData, formsCreated, avatar }
+const user = useUserStore()
+
+const getAvatar = async () => {
+    return await getAvatarPath(user.data.userId || '')
 }
 
-const { data, fetch } = useFetcher(async () => await getUserData(), [])
-fetch()
+const getUserData = async () => {
+    const [userData, formsCreated] = await Promise.all([fetchUserData(), getFormCount()])
+    return { userData, formsCreated }
+}
+
+const { data: userData } = useFetcher(async () => await getUserData(), [isEditing])
+const { data: avatar, fetch: fetchAvatar } = useFetcher(async () => await getAvatar(), [])
+
 const onProfileUpdateSubmit = handleSubmit(async (data) => {
     await updateUserData(data)
     toggleIsEditing()
@@ -46,7 +53,7 @@ const onReset = () => {
 }
 
 watch(
-    data,
+    userData,
     (data) => {
         setValues({
             id: data?.userData.id,
@@ -61,13 +68,15 @@ watch(
 /** TODO: add toasts to indicate failure */
 const handleUpload = async (evt: FileUploadSelectEvent) => {
     await updateAvatar(values.id, evt.files[0] as Blob)
-    fetch()
+    await fetchAvatar()
 }
 
 const handleRemove = async () => {
-    removeAvatar(values.id)
-    fetch()
+    await removeAvatar(values.id)
+    await fetchAvatar()
 }
+
+fetchAvatar()
 </script>
 
 <template>
@@ -104,64 +113,58 @@ const handleRemove = async () => {
             </div>
         </template>
         <template #content>
-            <div class="form-content">
-                <form id="profile" @submit="onProfileUpdateSubmit" @reset="onReset">
-                    <div class="avatar-controls">
-                        <FileUpload
-                            mode="basic"
-                            @remove-uploaded-file="handleRemove"
-                            custom-upload
-                            accept="image/*"
-                            @select="handleUpload($event)"
-                            :choose-label="data?.avatar ? 'Update' : 'Upload'"
-                            auto
-                        />
-                        <Button
-                            v-if="data?.avatar"
-                            @click="handleRemove"
-                            severity="danger"
-                            label="Remove"
-                            icon="pi pi-trash"
-                        />
-                    </div>
-                    <Image v-if="data?.avatar" preview>
-                        <template #image>
-                            <div class="image-wrapper">
-                                <img :src="data.avatar" class="avatar-image" alt="preview" />
-                            </div>
-                        </template>
-                        <template #preview="slotProps">
-                            <img :src="data.avatar" alt="preview" :style="slotProps.style" />
-                        </template>
-                    </Image>
-                    <IconField>
-                        <InputIcon class="pi pi-user" />
-                        <FormInput
-                            type="text"
-                            name="name"
-                            placeholder="Name"
-                            :disabled="!isEditing"
-                        />
-                    </IconField>
-                    <IconField>
-                        <InputIcon class="pi pi-user" />
-                        <FormInput
-                            type="text"
-                            name="lastName"
-                            placeholder="Last name"
-                            :disabled="!isEditing"
-                        />
-                    </IconField>
-                </form>
+            <form id="profile" @submit="onProfileUpdateSubmit" @reset="onReset">
+                <div class="avatar-controls">
+                    <FileUpload
+                        mode="basic"
+                        @remove-uploaded-file="handleRemove"
+                        custom-upload
+                        accept="image/*"
+                        @select="handleUpload($event)"
+                        :choose-label="avatar ? 'Update' : 'Upload'"
+                        auto
+                    />
+                    <Button
+                        v-if="avatar"
+                        @click="handleRemove"
+                        severity="danger"
+                        label="Remove"
+                        icon="pi pi-trash"
+                    />
+                </div>
+                <Image preview>
+                    <template #image>
+                        <div class="avatar-wrapper">
+                            <ProgressSpinner v-if="!avatar" />
+                            <img v-else :src="avatar" class="avatar-image" alt="preview" />
+                        </div>
+                    </template>
+                    <template #preview="slotProps">
+                        <img :src="avatar || ''" alt="preview" :style="slotProps.style" />
+                    </template>
+                </Image>
+                <IconField class="input">
+                    <InputIcon class="pi pi-user" />
+                    <FormInput type="text" name="name" placeholder="Name" :disabled="!isEditing" />
+                </IconField>
+                <IconField class="input">
+                    <InputIcon class="pi pi-user" />
+                    <FormInput
+                        type="text"
+                        name="lastName"
+                        placeholder="Last name"
+                        :disabled="!isEditing"
+                    />
+                </IconField>
                 <div class="read-only-row">
                     <AtSign />
-                    <div>{{ data?.userData.email }}</div>
+                    <div>{{ userData?.userData.email }}</div>
                 </div>
                 <div class="read-only-row">
                     <ClipboardList />
-                    <div>Forms created: {{ data?.formsCreated }}</div>
+                    <div>Forms created: {{ userData?.formsCreated }}</div>
                 </div>
-            </div>
+            </form>
         </template>
     </Card>
 </template>
@@ -185,16 +188,6 @@ form {
     gap: 16px;
 }
 
-.form-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    max-width: 600px;
-    width: 100%;
-    min-width: 350px;
-    gap: 16px;
-}
-
 .form-top-row {
     display: flex;
     flex-direction: row;
@@ -209,8 +202,11 @@ form {
     align-items: center;
 }
 
-button,
 input {
+    width: 100%;
+}
+
+.input {
     width: 100%;
 }
 
@@ -221,16 +217,25 @@ input {
 }
 
 .avatar-image {
-    width: 300px;
-    height: 300px;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     clip-path: circle(50%);
 }
 
-.image-wrapper {
+.avatar-wrapper {
+    height: 320px;
+    width: 320px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 100%;
+    justify-content: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 16px;
 }
 </style>
