@@ -6,6 +6,7 @@ import {
     type IOption,
     type ISingleChoiceQuestion,
 } from '@/features/formBuilder/useFormBuilder.ts'
+import FadeInTransition from '@/components/FadeInTransition.vue'
 
 const props = defineProps<{
     idx: number
@@ -32,26 +33,28 @@ defineEmits<{
             :default-value="props.question"
             @value-change="(value) => $emit('choice-question-form-change', { text: value })"
         />
+        <Button type="button" variant="outlined" @click="push({ text: '' })">Add option</Button>
         <ul>
-            <li v-for="(option, idx) in fields" class="option-row" :key="option.key">
-                <Checkbox v-if="props.type === 'multipleChoice'" disabled />
-                <RadioButton v-else disabled />
-                <InputText
-                    type="text"
-                    :name="fields[idx].value.text"
-                    :default-value="fields[idx].value.text"
-                    @value-change="(value) => update(idx, { text: value ?? '' })"
-                />
-                <Button
-                    type="button"
-                    size="small"
-                    variant="outlined"
-                    @click="remove(idx)"
-                    icon="pi pi-minus"
-                />
-            </li>
+            <FadeInTransition v-for="(option, idx) in fields" :key="option.key">
+                <li class="option-row">
+                    <Checkbox v-if="props.type === 'multipleChoice'" disabled />
+                    <RadioButton v-else disabled />
+                    <InputText
+                        type="text"
+                        :name="fields[idx].value.text"
+                        :default-value="fields[idx].value.text"
+                        @value-change="(value) => update(idx, { text: value ?? '' })"
+                    />
+                    <Button
+                        type="button"
+                        size="small"
+                        variant="outlined"
+                        @click="remove(idx)"
+                        icon="pi pi-minus"
+                    />
+                </li>
+            </FadeInTransition>
         </ul>
-        <Button type="button" variant="outlined" @click="push({ text: '' })">Add option </Button>
     </div>
 </template>
 

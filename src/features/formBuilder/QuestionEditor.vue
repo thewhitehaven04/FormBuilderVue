@@ -86,7 +86,7 @@ ul {
 .list-enter-active,
 .list-leave-active {
     transform-origin: top center;
-    transition: all 0.27s ease;
+    transition: all .27s ease;
 }
 
 .list-enter-from,

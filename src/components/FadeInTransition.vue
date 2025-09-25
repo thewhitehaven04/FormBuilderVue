@@ -16,16 +16,18 @@
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.3s ease;
+    transition: all 0.28s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
-    opacity: 0;
+    transform: scale(0.96);
+    opacity: 0.3;
 }
 
 .fade-leave-from,
 .fade-enter-to {
+    transform: scale(1);
     opacity: 1;
 }
 </style>

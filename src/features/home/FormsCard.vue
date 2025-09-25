@@ -74,10 +74,13 @@ const handleShare = async (formId: number) => {
             <div class="content active">
                 <ProgressSpinner v-if="isPending" />
                 <div class="no-forms-container" v-else-if="data?.length === 0">
-                    <span>You haven't created any forms yet</span>
-                    <RouterLink to="/new-form">
-                        <Button type="button" size="large"> Create the first one </Button>
-                    </RouterLink>
+                    <div class="no-forms" v-if="!searchQuery">
+                        <span v-if="!searchQuery">You haven't created any forms yet</span>
+                        <RouterLink to="/new-form">
+                            <Button type="button" size="large"> Create the first one </Button>
+                        </RouterLink>
+                    </div>
+                    <span v-else>No forms found</span>
                 </div>
                 <div v-else class="grid">
                     <FormPreview
@@ -118,5 +121,9 @@ const handleShare = async (formId: number) => {
     align-items: center;
     justify-content: center;
     gap: 16px;
+}
+
+.no-forms {
+    display: contents;
 }
 </style>
